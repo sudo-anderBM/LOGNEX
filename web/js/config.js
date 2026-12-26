@@ -1,8 +1,8 @@
 ﻿export const SITE_CONFIG = {
   brandName: "LOGNEX",
   location: "Mérida, Yucatán",
-  email: "contacto@lognex.example",
-  whatsappNumber: "529990000000",
+  email: "contactoanderr@gmail.com",
+  whatsappNumber: "529994929185",
   whatsappDefaultMessage: "Hola, me gustaría platicar sobre un proyecto de automatización o software en LOGNEX."
 };
 
