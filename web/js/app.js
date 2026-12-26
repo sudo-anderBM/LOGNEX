@@ -117,23 +117,42 @@ function initForm() {
   const status = document.getElementById("form-status");
   if (!form || !status) return;
 
-  form.addEventListener("submit", (e) => {
-    e.preventDefault();
-    const data = new FormData(form);
-    const nombre = String(data.get("nombre") || "").trim();
-    const correo = String(data.get("correo") || "").trim();
-    const servicio = String(data.get("servicio") || "").trim();
-    const mensaje = String(data.get("mensaje") || "").trim();
+  const boton = form.querySelector('button[type="submit"]');
+  boton.textContent = "Enviar mensaje";
 
-    if (!nombre || !correo || !mensaje) {
-      status.textContent = "Completa nombre, correo y descripción del proceso.";
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!form.checkValidity()) {
+      status.textContent = "Completa nombre, un correo v\u00e1lido y tu proceso.";
       return;
     }
+    const data = Object.fromEntries(new FormData(form));
+    boton.disabled = true;
+    status.textContent = "Enviando\u2026";
 
-    const subject = encodeURIComponent(`LOGNEX — ${servicio} (${nombre})`);
-    const body = encodeURIComponent(`Nombre/Empresa: ${nombre}\nCorreo: ${correo}\nÁrea: ${servicio}\n\n${mensaje}`);
-    status.textContent = "Borrador listo para tu cliente de correo.";
-    window.location.href = `mailto:${SITE_CONFIG.email}?subject=${subject}&body=${body}`;
+    try {
+      const res = await fetch("https://api.web3forms.com/submit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({
+          access_key: "0cf5ee84-4ac1-4290-97ec-54b6450e31eb",
+          subject: `LOGNEX: ${data.servicio} (${data.nombre})`,
+          name: data.nombre,
+          email: data.correo,
+          area: data.servicio,
+          message: data.mensaje,
+        }),
+      });
+      const json = await res.json();
+      if (!json.success) throw new Error(json.message);
+      form.reset();
+      status.textContent = "Mensaje enviado. Te contactaremos pronto.";
+    } catch (error) {
+      console.error(error);
+      status.textContent = "No se pudo enviar. Escr\u00edbenos por WhatsApp.";
+    } finally {
+      boton.disabled = false;
+    }
   });
 }
 
